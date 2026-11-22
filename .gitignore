@@ -1,0 +1,39 @@
+# ======================================
+# Unreal Engine 5 Generated Files
+# ======================================
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+.idea/
+
+Content/
+
+# ======================================
+# Visual Studio / Rider Files
+# ======================================
+*.sln
+*.suo
+*.user
+*.userosscache
+*.opensdf
+*.sdf
+
+# ======================================
+# Content & Asset Specific
+# ======================================
+# 忽略 Source 文件夹里产生的临时编译文件
+Source/**/obj/
+Source/**/bin/
+
+# 如果你不想上传初学者内容包(Starter Content)，取消下面这行的注释（删掉前面的#）
+# Content/StarterContent/
+
+# ======================================
+# OS Generated Files
+# ======================================
+.DS_Store
+Thumbs.db
