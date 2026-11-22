@@ -10,6 +10,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Combat/CombatComponent.h"
 #include "Data/WeaponData.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "Weapon/Weapon.h"
 
 AShooterCharacter::AShooterCharacter()
@@ -46,6 +47,8 @@ AShooterCharacter::AShooterCharacter()
 	Combat->SetIsReplicated(true);
 	
 	DefaultFieldOfView = 90.0f;
+	
+	TurningStatus = ETurningInPlace::NotTurnig;
 }
 
 void AShooterCharacter::BeginPlay()
@@ -53,6 +56,8 @@ void AShooterCharacter::BeginPlay()
 	Super::BeginPlay();
 	
 	FirstPersonCamera->SetFieldOfView(DefaultFieldOfView);
+	
+	StartingAimRotation = FRotator(0.f, GetBaseAimRotation().Yaw, 0.f);
 }
 
 void AShooterCharacter::BeginDestroy()
@@ -78,11 +83,78 @@ FRotator AShooterCharacter::GetFixedAimRotation() const
 	return AimRotation;
 }
 
+bool AShooterCharacter::HasCurrentWeapon() const
+{
+	return IsValid(Combat) && Combat->CurrentWeapon !=nullptr;
+}
+
 void AShooterCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	
+	CalculateTurnInPlaceParameters(DeltaTime);
 	CalculateFABRIKSocketTransform();
+}
+
+void AShooterCharacter::CalculateTurnInPlaceParameters(float DeltaTime)
+{
+	// 获取水平方向的速度
+	FVector Velocity = GetVelocity();
+	Velocity.Z = 0.f;
+	float Speed = Velocity.Size2D();
+	// 检查是否在降落
+	bool bIsInAir = GetCharacterMovement()->IsFalling();
+	
+	// 如果静止不动且无跳跃
+	if (Speed == 0.f && !bIsInAir)
+	{
+		FRotator CurrentAimRotation(0.f, GetBaseAimRotation().Yaw, 0.f);
+		// starting aim rotation 在 Beginplay 时获取
+		FRotator DeltaAimRotation = UKismetMathLibrary::NormalizedDeltaRotator(CurrentAimRotation, StartingAimRotation);
+		AO_Yaw = DeltaAimRotation.Yaw;
+		if (TurningStatus == ETurningInPlace::NotTurnig)
+		{
+			InterpAO_Yaw = AO_Yaw;
+		}
+		// 把 InterpAO_Yaw 插值到 0
+		TurnInPlace(DeltaTime);
+	}
+	// 如果在跑步或跳跃
+	if (Speed > 0.f || bIsInAir)
+	{
+		StartingAimRotation = FRotator(0.f, GetBaseAimRotation().Yaw, 0.f);
+		AO_Yaw = 0.f;
+		// 我们还需要一个 Movement Offset Yaw 去为我们的扫射混合空间提供输入
+		FRotator AimRotation = GetBaseAimRotation();
+		FRotator MovementRotation = UKismetMathLibrary::MakeRotFromX(GetVelocity());
+		MovementOffsetYaw = UKismetMathLibrary::NormalizedDeltaRotator(MovementRotation, AimRotation).Yaw;
+		TurningStatus = ETurningInPlace::NotTurnig;
+	}
+	
+	AO_Yaw *= -1.f;
+}
+
+void AShooterCharacter::TurnInPlace(float DeltaTime)
+{
+	if (AO_Yaw > 90.f)
+	{
+		TurningStatus = ETurningInPlace::Right;
+	}
+	else if (AO_Yaw < -90.f)
+	{
+		TurningStatus = ETurningInPlace::Left;
+	}
+	// 要么左转，要么右转
+	if (TurningStatus != ETurningInPlace::NotTurnig)
+	{
+		InterpAO_Yaw = FMath::FInterpTo(InterpAO_Yaw, 0.f, DeltaTime, 4.0f);
+		AO_Yaw = InterpAO_Yaw;
+		if (FMath::Abs(AO_Yaw) < 5.f)
+		{
+			TurningStatus = ETurningInPlace::NotTurnig;
+			StartingAimRotation = FRotator(0.f, GetBaseAimRotation().Yaw, 0.f);
+		}
+	}
 }
 
 void AShooterCharacter::CalculateFABRIKSocketTransform()
