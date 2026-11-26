@@ -32,6 +32,7 @@ AWeapon::AWeapon()
 	
 	AimFieldOfView = 65.0f;
 	TraceRadius = 5.f;
+	FireTime = 0.1f;
 }
 
 void AWeapon::OnRep_Instigator()
@@ -99,7 +100,12 @@ void AWeapon::WeaponTrace(FHitResult& OutHit, float TraceLength)
 			QueryParams, 
 			ResponseParams);
 		
-		DrawDebugSphereTraceSingle(
+		if (!bHit)
+		{
+			OutHit.ImpactPoint = End;
+		}
+		
+		/*DrawDebugSphereTraceSingle(
 			GetWorld(), 
 			Start, 
 			End, 
@@ -109,8 +115,15 @@ void AWeapon::WeaponTrace(FHitResult& OutHit, float TraceLength)
 			OutHit, 
 			FColor::Green, 
 			FColor::Red, 
-			5.f);
+			5.f);*/
 	}
+}
+
+void AWeapon::Local_Fire(const FVector& ImpactPoint, const FVector& ImpactNormal,
+	TEnumAsByte<EPhysicalSurface> ImpactSurfaceType, bool bIsFirstPerson)
+{
+	FireEffects(ImpactPoint, ImpactNormal, ImpactSurfaceType, bIsFirstPerson);
+	
 }
 
 void AWeapon::BeginPlay()
