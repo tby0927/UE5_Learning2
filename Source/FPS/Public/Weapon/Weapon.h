@@ -7,10 +7,11 @@
 #include "GameFramework/Actor.h"
 #include "Weapon.generated.h"
 
+class UMaterialInstanceDynamic;
 enum EPhysicalSurface : int;
 
 UENUM(BlueprintType)
-enum class EFireType : uint8 
+enum class EFireType : uint8
 {
 	Aotu UMETA(DisplayName = "Automatic"),
 	SemiAuto UMETA(DisplayName = "SemiAutomatic"),
@@ -27,6 +28,8 @@ public:
 	
 	USkeletalMeshComponent* GetMesh1P() const;
 	USkeletalMeshComponent* GetMesh3P() const;
+	UMaterialInstanceDynamic* GetReticleDynamicMaterialInstance();
+	UMaterialInstanceDynamic* GetAmmoCounterDynamicMaterialInstance();
 	
 	void AttachToOwningPawn() const;
 	void WeaponTrace(FHitResult& OutHit, float TraceLength);
@@ -75,4 +78,16 @@ private:
 	void SetMeshVisiblities(APawn* OwningPawn) const;
 	
 	int32 Sequence;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "FPS|Weapon")
+	TObjectPtr<UMaterialInterface> ReticleMaterial;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "FPS|Weapon")
+	TObjectPtr<UMaterialInterface> AmmoCounterMaterial;
+	
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> DynMatInst_Reticle;
+	
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> DynMatInst_AmmoCounter;
 };

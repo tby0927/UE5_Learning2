@@ -6,7 +6,8 @@
 #include "Interfaces/PlayerInterface.h"
 #include "ShooterTypes/ShooterTypes.h"
 #include "ShooterCharacter.generated.h"
-  
+
+class AWeapon;
 class UCombatComponent;
 class USpringArmComponent;
 class UCameraComponent;
@@ -31,6 +32,7 @@ public:
   	virtual USkeletalMeshComponent* GetMesh1P_Implementation() const override;
   	virtual USkeletalMeshComponent* GetMesh3P_Implementation() const override;
 	virtual void WeaponReplicated_Implementation() override;
+	virtual AWeapon* GetCurrentWeapon_Implementation() override;
   	/** ~PlayerInterface */
   	
   	virtual void BeginPlay() override;
