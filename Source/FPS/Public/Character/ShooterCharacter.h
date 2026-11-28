@@ -1,25 +1,26 @@
 // Copyright Druid Mechanics
-  
-  #pragma once
-  
-  #include "CoreMinimal.h"
-  #include "GameFramework/Character.h"
-  #include "Interfaces/PlayerInterface.h"
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "Interfaces/PlayerInterface.h"
 #include "ShooterTypes/ShooterTypes.h"
 #include "ShooterCharacter.generated.h"
   
-  class UCombatComponent;
-  class USpringArmComponent;
-  class UCameraComponent;
-  class UInputAction;
+class UCombatComponent;
+class USpringArmComponent;
+class UCameraComponent;
+class UInputAction;
   
-  UCLASS()
-  class FPS_API AShooterCharacter : public ACharacter,public IPlayerInterface
-  {
-  	GENERATED_BODY()
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FWeaponFirstReplicated, AWeapon*, Weapon);
+
+UCLASS()
+class FPS_API AShooterCharacter : public ACharacter,public IPlayerInterface
+{
+	GENERATED_BODY()
   
-  public:
-  	AShooterCharacter();
+public:
+	AShooterCharacter();
   
   	virtual void Tick(float DeltaTime) override;
   	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
@@ -29,6 +30,7 @@
   	virtual FName GetWeaponAttachPoint_Implementation(const FGameplayTag& WeaponType) const override;
   	virtual USkeletalMeshComponent* GetMesh1P_Implementation() const override;
   	virtual USkeletalMeshComponent* GetMesh3P_Implementation() const override;
+	virtual void WeaponReplicated_Implementation() override;
   	/** ~PlayerInterface */
   	
   	virtual void BeginPlay() override;
@@ -42,8 +44,13 @@
   	
   	UFUNCTION(BlueprintCallable)
   	bool HasCurrentWeapon() const;
+	
+	UPROPERTY(BlueprintAssignable)
+	FWeaponFirstReplicated OnWeaponFirstReplicated;
+	
+	bool HasWeapomFirstReplicated() const { return bWeaponFirstReplicated; }
   	
-  protected:
+protected:
   
   	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Cambat")
   	TObjectPtr<UCombatComponent> Combat;
@@ -66,7 +73,7 @@
   	UPROPERTY(BlueprintReadOnly, Category = "FPS|TurnInPlace")
   	ETurningInPlace TurningStatus;
   	
-  private:
+private:
   
   	UPROPERTY(VisibleAnywhere)
   	TObjectPtr<USpringArmComponent> SpringArm;
@@ -99,5 +106,5 @@
   	
   	FRotator StartingAimRotation;
   	float InterpAO_Yaw;
-  	
-  };
+	bool bWeaponFirstReplicated;
+};
