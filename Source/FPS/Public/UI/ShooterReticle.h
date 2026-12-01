@@ -33,19 +33,30 @@ private:
 	float BaseShapeCutFactor;
 	float _BaseCornerScaleFactor_RoundFired;
 	float _BaseShapeCutFactor_RoundFired;
+	float _BaseCornerScaleFactor_Aiming;
+	float _BaseShapeCutFactor_Aiming;
+	float _BaseCornerScaleFactor_TargetingPlayer;
+	bool bAiming;
+	bool bTargetingPlayer;
 	
 	UFUNCTION()
 	void OnPossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 	
 	UFUNCTION()
-	void OnWeaponFirstReplicate(AWeapon* Weapon);
+	void OnWeaponFirstReplicate(AWeapon* Weapon, bool bIsTargetingPlayer);
 	
 	UFUNCTION()
-	void OnReticleChanged(UMaterialInstanceDynamic* ReticleDynMatInst, const FReticleParams& ReticleParams);
+	void OnReticleChanged(UMaterialInstanceDynamic* ReticleDynMatInst, const FReticleParams& ReticleParams, bool bCurrentlyTargetingPlayer);
 	
 	UFUNCTION()
 	void OnAmmoCounterChanged(UMaterialInstanceDynamic* AmmoCounterDynMatInst, int32 RoundsCurrent, int32 RoundsMax);
 	
 	UFUNCTION()
 	void OnRoundFired(int32 RoundsCurrent, int32 RoundsMax);
+	
+	UFUNCTION()
+	void OnAimingStatusChanged(bool bIsAiming);
+	
+	UFUNCTION()
+	void OnTargetingPlayerStatusChanged(bool bTargeting);
 };

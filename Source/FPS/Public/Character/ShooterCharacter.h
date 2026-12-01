@@ -13,7 +13,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UInputAction;
   
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FWeaponFirstReplicated, AWeapon*, Weapon);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FWeaponFirstReplicated, AWeapon*, Weapon, bool, bTargetingPlayer);
 
 UCLASS()
 class FPS_API AShooterCharacter : public ACharacter,public IPlayerInterface
