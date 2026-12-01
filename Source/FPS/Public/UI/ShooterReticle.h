@@ -43,7 +43,7 @@ private:
 	void OnPossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 	
 	UFUNCTION()
-	void OnWeaponFirstReplicate(AWeapon* Weapon, bool bIsTargetingPlayer);
+	void OnWeaponFirstReplicated(AWeapon* Weapon, bool bIsTargetingPlayer);
 	
 	UFUNCTION()
 	void OnReticleChanged(UMaterialInstanceDynamic* ReticleDynMatInst, const FReticleParams& ReticleParams, bool bCurrentlyTargetingPlayer);
@@ -52,7 +52,7 @@ private:
 	void OnAmmoCounterChanged(UMaterialInstanceDynamic* AmmoCounterDynMatInst, int32 RoundsCurrent, int32 RoundsMax);
 	
 	UFUNCTION()
-	void OnRoundFired(int32 RoundsCurrent, int32 RoundsMax);
+	void OnRoundFired(int32 RoundsCurrent, int32 RoundsMax, int32 RoundsInReserve);
 	
 	UFUNCTION()
 	void OnAimingStatusChanged(bool bIsAiming);
