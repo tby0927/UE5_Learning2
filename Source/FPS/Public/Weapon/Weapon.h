@@ -18,6 +18,16 @@ enum class EFireType : uint8
 	SemiAuto UMETA(DisplayName = "SemiAutomatic"),
 };
 
+UENUM(BlueprintType)
+enum class EWeaponStatus : uint8 
+{
+	Idle,		// 空闲，可以射击/换弹/循环
+	Firing,		// 射击，不能换弹/循环
+	Reloading,	// 换弹，不能射击/循环
+	Cycling,	// 循环，不能射击/换弹/循环
+	Unequipped	// 未装备武器，不能做任何操作
+};
+
 UCLASS()
 class FPS_API AWeapon : public AActor
 {
@@ -25,14 +35,13 @@ class FPS_API AWeapon : public AActor
 
 public:
 	AWeapon();
-	virtual void OnRep_Instigator() override;
 	
 	USkeletalMeshComponent* GetMesh1P() const;
 	USkeletalMeshComponent* GetMesh3P() const;
 	UMaterialInstanceDynamic* GetReticleDynamicMaterialInstance();
 	UMaterialInstanceDynamic* GetAmmoCounterDynamicMaterialInstance();
 	
-	void AttachToOwningPawn() const;
+	void AttachToOwningPawn(APawn* Pawn) const;
 	void WeaponTrace(FHitResult& OutHit, float TraceLength);
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "FPS|WeaponType")
@@ -68,6 +77,8 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category = "FPS|Ammo")
 	int32 StartingCarriedAmmo;
+	
+	EWeaponStatus WeaponStatus;
 	
 protected:
 	virtual void BeginPlay() override;
