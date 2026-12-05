@@ -7,6 +7,7 @@
 #include "ShooterTypes/ShooterTypes.h"
 #include "ShooterCharacter.generated.h"
 
+class UHealthComponent;
 class AWeapon;
 class UCombatComponent;
 class USpringArmComponent;
@@ -62,6 +63,9 @@ public:
 	TArray<TObjectPtr<UAnimMontage>> HitReacts;
 	
 protected:
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Health")
+	TObjectPtr<UHealthComponent> Health;
   
   	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Cambat")
   	TObjectPtr<UCombatComponent> Combat;
