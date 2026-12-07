@@ -19,7 +19,9 @@ class FPS_API AShooterPlayerController : public APlayerController
 	GENERATED_BODY()
 public:
 	AShooterPlayerController();
-
+	
+	bool bPawnAlive;
+	
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;

@@ -7,6 +7,7 @@
 #include "HealthComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FHealthChanged, UHealthComponent*, HealthComponent, float, OldValue, float, NewValue, AActor*, Instigator);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDeathStart);
 
 UENUM(BlueprintType)
 enum class EDeathState : uint8
@@ -48,6 +49,9 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FHealthChanged OnMaxHealthChanged;
+	
+	UPROPERTY(BlueprintAssignable)
+	FDeathStart OnDeathStarted;
 
 protected:
 	virtual void BeginPlay() override;
@@ -60,4 +64,7 @@ protected:
 	
 	UFUNCTION()
 	void OnRep_MaxHealth(float OldValue);
+	
+private:
+	void StartDeath();
 };

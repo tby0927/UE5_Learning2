@@ -33,8 +33,25 @@ bool UHealthComponent::ChangeHealthByAmount(float Amount, AActor* Instigator)
 	float OldValue = Health;
 	Health = FMath::Clamp(Health + Amount, 0, MaxHealth);
 	OnHealthChanged.Broadcast(this, OldValue, Health, Instigator);
-	// 检查是否致命 -> 开始死亡
+	
+	if (Health <= 0.f)
+	{
+		StartDeath();
+	}
+	
 	return false;
+}
+
+void UHealthComponent::StartDeath()
+{
+	if (DeathState != EDeathState::NotDead)
+	{
+		return;
+	}
+	
+	DeathState = EDeathState::DeathStarted;
+	OnDeathStarted.Broadcast();
+	GetOwner()->ForceNetUpdate();
 }
 
 void UHealthComponent::ChangeMaxHealthByAmount(float Amount, AActor* Instigator)
@@ -52,7 +69,10 @@ void UHealthComponent::BeginPlay()
 
 void UHealthComponent::OnRep_DeathState(EDeathState OldDeathState)
 {
-	
+	if (DeathState == EDeathState::DeathStarted)
+	{
+		OnDeathStarted.Broadcast();
+	}
 }
 
 void UHealthComponent::OnRep_Health(float OldValue)
