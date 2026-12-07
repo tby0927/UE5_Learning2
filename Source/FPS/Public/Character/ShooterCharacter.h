@@ -64,6 +64,9 @@ public:
 	
 protected:
 	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Mesh")
+	TObjectPtr<USkeletalMeshComponent> Mesh1P;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Health")
 	TObjectPtr<UHealthComponent> Health;
   
@@ -101,9 +104,6 @@ private:
   
   	UPROPERTY(VisibleAnywhere)
   	TObjectPtr<USpringArmComponent> SpringArm;
-  
-  	UPROPERTY(VisibleAnywhere)
-  	TObjectPtr<USkeletalMeshComponent> Mesh1P;
   
   	UPROPERTY(EditAnywhere, Category = "FPS|Input")
   	TObjectPtr<UInputAction> CycleWeaponAction;
