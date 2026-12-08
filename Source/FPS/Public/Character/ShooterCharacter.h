@@ -62,6 +62,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "FPS|HitReact")
 	TArray<TObjectPtr<UAnimMontage>> HitReacts;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "FPS|Respawn")
+	float RespawnTime;
+	
 protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Mesh")
@@ -131,4 +134,7 @@ private:
   	FRotator StartingAimRotation;
   	float InterpAO_Yaw;
 	bool bWeaponFirstReplicated;
+	FTimerHandle DeathTimer;
+	
+	void DeathTimerFinished();
 };
