@@ -7,6 +7,7 @@
 #include "ShooterTypes/ShooterTypes.h"
 #include "ShooterCharacter.generated.h"
 
+class UEliminationComponent;
 class UHealthComponent;
 class AWeapon;
 class UCombatComponent;
@@ -75,6 +76,9 @@ protected:
   
   	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Cambat")
   	TObjectPtr<UCombatComponent> Combat;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Eliminaiton")
+	TObjectPtr<UEliminationComponent> Elimination;
   	
   	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="FPS|Camera")
   	TObjectPtr<UCameraComponent> FirstPersonCamera;	
