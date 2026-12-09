@@ -9,7 +9,9 @@
 UEliminationComponent::UEliminationComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
-	
+	SequentialElimInterval = 2.f;
+	LastElimTime = 0.f;
+	SequentialElims = 0;
 }
 
 void UEliminationComponent::OnRoundReported(AActor* Attacker, AActor* Victim, bool bHit, bool bHeadShot, bool bLethal)
@@ -61,7 +63,7 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 	ESpecialElimType SpecialElimType{};
 	
 	ProcessHeadshot(bHeadShot, SpecialElimType, AttackerPS);
-	// 处理连杀数
+	ProcessSequentialEliminations(SpecialElimType, AttackerPS);
 	// 处理是否处于连杀
 	// 处理第一滴血
 	// 更新主宰状态
@@ -79,5 +81,26 @@ void UEliminationComponent::ProcessHeadshot(bool bHeadShot, ESpecialElimType& Ou
 	{
 		OutElimType |= ESpecialElimType::Headshot;
 		AttackerPS->AddHeadShotElim();
+	}
+}
+
+void UEliminationComponent::ProcessSequentialEliminations(ESpecialElimType& OutElimType,
+	AShooterPlayerState* AttackerPS)
+{
+	const float CurrentTime = GetWorld()->GetTimeSeconds();
+	if (CurrentTime - LastElimTime <= SequentialElimInterval)
+	{
+		++SequentialElims;
+	}
+	else
+	{
+		SequentialElims = 1;
+	}
+	LastElimTime = CurrentTime;
+	
+	if (SequentialElims > 1)
+	{
+		OutElimType |= ESpecialElimType::Sequential;
+		AttackerPS->AddSequentialElim(SequentialElims);
 	}
 }
