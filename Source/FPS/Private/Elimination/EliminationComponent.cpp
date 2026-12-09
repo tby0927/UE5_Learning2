@@ -4,6 +4,7 @@
 #include "Elimination/EliminationComponent.h"
 
 #include "Player/ShooterPlayerState.h"
+#include "ShooterTypes/ShooterTypes.h"
 
 UEliminationComponent::UEliminationComponent()
 {
@@ -29,6 +30,16 @@ void UEliminationComponent::OnRoundReported(AActor* Attacker, AActor* Victim, bo
 	}
 }
 
+AShooterPlayerState* UEliminationComponent::GetPlayerStateFromActor(AActor* Actor)
+{
+	APawn* Pawn = Cast<APawn>(Actor);
+	if (IsValid(Pawn))
+	{
+		return Pawn->GetPlayerState<AShooterPlayerState>();
+	}
+	return nullptr;
+}
+
 void UEliminationComponent::ProcessHitOrMiss(bool bHit, AShooterPlayerState* AttackerPS)
 {
 	if (bHit)
@@ -47,7 +58,9 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 	AttackerPS->AddScoredElim();
 	VictimPS->AddDefeat();
 	
-	// 处理爆头
+	ESpecialElimType SpecialElimType{};
+	
+	ProcessHeadshot(bHeadShot, SpecialElimType, AttackerPS);
 	// 处理连杀数
 	// 处理是否处于连杀
 	// 处理第一滴血
@@ -59,12 +72,12 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 		// 通知客户
 }
 
-AShooterPlayerState* UEliminationComponent::GetPlayerStateFromActor(AActor* Actor)
+void UEliminationComponent::ProcessHeadshot(bool bHeadShot, ESpecialElimType& OutElimType,
+	AShooterPlayerState* AttackerPS)
 {
-	APawn* Pawn = Cast<APawn>(Actor);
-	if (IsValid(Pawn))
+	if (bHeadShot)
 	{
-		return Pawn->GetPlayerState<AShooterPlayerState>();
+		OutElimType |= ESpecialElimType::Headshot;
+		AttackerPS->AddHeadShotElim();
 	}
-	return nullptr;
 }

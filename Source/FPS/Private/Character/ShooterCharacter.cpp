@@ -60,7 +60,7 @@ AShooterCharacter::AShooterCharacter()
 	Health->SetIsReplicated(true);
 	
 	DefaultFieldOfView = 90.0f;
-	TurningStatus = ETurningInPlace::NotTurnig;
+	TurningStatus = ETurningInPlace::NotTurning;
 	bWeaponFirstReplicated = false;
 	RespawnTime = 3.f;
 }
@@ -138,7 +138,7 @@ void AShooterCharacter::CalculateTurnInPlaceParameters(float DeltaTime)
 		// starting aim rotation 在 Beginplay 时获取
 		FRotator DeltaAimRotation = UKismetMathLibrary::NormalizedDeltaRotator(CurrentAimRotation, StartingAimRotation);
 		AO_Yaw = DeltaAimRotation.Yaw;
-		if (TurningStatus == ETurningInPlace::NotTurnig)
+		if (TurningStatus == ETurningInPlace::NotTurning)
 		{
 			InterpAO_Yaw = AO_Yaw;
 		}
@@ -154,7 +154,7 @@ void AShooterCharacter::CalculateTurnInPlaceParameters(float DeltaTime)
 		FRotator AimRotation = GetBaseAimRotation();
 		FRotator MovementRotation = UKismetMathLibrary::MakeRotFromX(GetVelocity());
 		MovementOffsetYaw = UKismetMathLibrary::NormalizedDeltaRotator(MovementRotation, AimRotation).Yaw;
-		TurningStatus = ETurningInPlace::NotTurnig;
+		TurningStatus = ETurningInPlace::NotTurning;
 	}
 	
 	AO_Yaw *= -1.f;
@@ -171,13 +171,13 @@ void AShooterCharacter::TurnInPlace(float DeltaTime)
 		TurningStatus = ETurningInPlace::Left;
 	}
 	// 要么左转，要么右转
-	if (TurningStatus != ETurningInPlace::NotTurnig)
+	if (TurningStatus != ETurningInPlace::NotTurning)
 	{
 		InterpAO_Yaw = FMath::FInterpTo(InterpAO_Yaw, 0.f, DeltaTime, 4.0f);
 		AO_Yaw = InterpAO_Yaw;
 		if (FMath::Abs(AO_Yaw) < 5.f)
 		{
-			TurningStatus = ETurningInPlace::NotTurnig;
+			TurningStatus = ETurningInPlace::NotTurning;
 			StartingAimRotation = FRotator(0.f, GetBaseAimRotation().Yaw, 0.f);
 		}
 	}
