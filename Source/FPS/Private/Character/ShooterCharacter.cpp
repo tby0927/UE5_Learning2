@@ -291,9 +291,10 @@ bool AShooterCharacter::DoDamage_Implementation(float DamageAmount, AActor* Dama
 {
 	if (!IsValid(Health)) return false;
 	
-	Health->ChangeHealthByAmount(-DamageAmount, DamageInstigator);
-	
-	
+	if (Health->ChangeHealthByAmount(-DamageAmount, DamageInstigator)) // ChangeHealthByAmount 也是返回 bool
+	{
+		return true;
+	}
 	
 	const int32 MontageSelection = FMath::RandRange(0, HitReacts.Num() - 1);
 	Multicast_HitReact(MontageSelection);
