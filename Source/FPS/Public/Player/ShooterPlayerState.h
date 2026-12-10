@@ -20,9 +20,13 @@ public:
 	void AddDefeat();
 	void AddHit();
 	void AddMiss();
+	void SetOnStreak(bool bIsOnStreak);
+	bool IsOnStreak() const;
 	void AddHeadShotElim();
 	void AddSequentialElim(int32 SequenceCount);
 	void UpdateHighestStreak(int32 StreakCount);
+	void SetLastAttacker(APlayerState* Attacker);
+	APlayerState* GetLastAttacker() const;
 	void AddRevengeElim();
 	void AddDethroneElim();
 	void AddShowStopperElim();
@@ -43,4 +47,6 @@ private:
 	int32 ShowStopperElims;
 	bool bFirstBlood;
 	bool bWinner;
+	
+	TWeakObjectPtr<APlayerState> LastAttacker;
 };

@@ -41,6 +41,16 @@ void AShooterPlayerState::AddMiss()
 	++Misses;
 }
 
+void AShooterPlayerState::SetOnStreak(bool bIsOnStreak)
+{
+	bOnStreak = bIsOnStreak;
+}
+
+bool AShooterPlayerState::IsOnStreak() const
+{
+	return bOnStreak;
+}
+
 void AShooterPlayerState::AddHeadShotElim()
 {
 	++HeadShotElims;
@@ -72,6 +82,16 @@ void AShooterPlayerState::UpdateHighestStreak(int32 StreakCount)
 	{
 		HighestStreak = StreakCount;
 	}
+}
+
+void AShooterPlayerState::SetLastAttacker(APlayerState* Attacker)
+{
+	LastAttacker = Attacker;
+}
+
+APlayerState* AShooterPlayerState::GetLastAttacker() const
+{
+	return LastAttacker.IsValid() ? LastAttacker.Get() : nullptr;
 }
 
 void AShooterPlayerState::AddRevengeElim()

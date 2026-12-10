@@ -12,6 +12,8 @@ UEliminationComponent::UEliminationComponent()
 	SequentialElimInterval = 2.f;
 	LastElimTime = 0.f;
 	SequentialElims = 0;
+	Streak = 0;
+	ElimNeededForStreak = 5;
 }
 
 void UEliminationComponent::OnRoundReported(AActor* Attacker, AActor* Victim, bool bHit, bool bHeadShot, bool bLethal)
@@ -64,7 +66,7 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 	
 	ProcessHeadshot(bHeadShot, SpecialElimType, AttackerPS);
 	ProcessSequentialEliminations(SpecialElimType, AttackerPS);
-	// 处理是否处于连杀
+	ProcessStreaks(SpecialElimType, AttackerPS, VictimPS);
 	// 处理第一滴血
 	// 更新主宰状态
 	
@@ -103,4 +105,29 @@ void UEliminationComponent::ProcessSequentialEliminations(ESpecialElimType& OutE
 		OutElimType |= ESpecialElimType::Sequential;
 		AttackerPS->AddSequentialElim(SequentialElims);
 	}
+}
+
+void UEliminationComponent::ProcessStreaks(ESpecialElimType& OutElimType, AShooterPlayerState* AttackerPS,
+	AShooterPlayerState* VictimPS)
+{
+	++Streak;
+	if (Streak >= ElimNeededForStreak)
+	{
+		OutElimType |= ESpecialElimType::Streak;
+		AttackerPS->SetOnStreak(true);
+		AttackerPS->UpdateHighestStreak(Streak);
+	}
+	if (VictimPS->IsOnStreak())
+	{
+		OutElimType |= ESpecialElimType::Showstopper;
+		AttackerPS->AddShowStopperElim();
+		VictimPS->SetOnStreak(false);
+	}
+	if (AttackerPS->GetLastAttacker() == VictimPS)
+	{
+		OutElimType |= ESpecialElimType::Revenge;
+		AttackerPS->AddRevengeElim();
+		AttackerPS->SetLastAttacker(nullptr);
+	}
+	VictimPS->SetLastAttacker(AttackerPS);
 }
