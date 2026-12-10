@@ -3,6 +3,8 @@
 
 #include "Elimination/EliminationComponent.h"
 
+#include "Game/ShooterGameStateBase.h"
+#include "Kismet/GameplayStatics.h"
 #include "Player/ShooterPlayerState.h"
 #include "ShooterTypes/ShooterTypes.h"
 
@@ -67,6 +69,12 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 	ProcessHeadshot(bHeadShot, SpecialElimType, AttackerPS);
 	ProcessSequentialEliminations(SpecialElimType, AttackerPS);
 	ProcessStreaks(SpecialElimType, AttackerPS, VictimPS);
+	
+	AShooterGameStateBase* GameState = Cast<AShooterGameStateBase>(UGameplayStatics::GetGameState(AttackerPS));
+	if (IsValid(GameState))
+	{
+		HandleFirstBlood(GameState, SpecialElimType, AttackerPS);
+	}
 	// 处理第一滴血
 	// 更新主宰状态
 	
@@ -130,4 +138,14 @@ void UEliminationComponent::ProcessStreaks(ESpecialElimType& OutElimType, AShoot
 		AttackerPS->SetLastAttacker(nullptr);
 	}
 	VictimPS->SetLastAttacker(AttackerPS);
+}
+
+void UEliminationComponent::HandleFirstBlood(AShooterGameStateBase* GameState, ESpecialElimType& OutElimType,
+	AShooterPlayerState* AttackerPS)
+{
+	if (!GameState->HasFirstBloodBeenHad())
+	{
+		OutElimType |= ESpecialElimType::FirstBlood;
+		AttackerPS->GotFirstBlood();
+	}
 }
