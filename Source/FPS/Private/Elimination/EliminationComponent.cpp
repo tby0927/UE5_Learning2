@@ -74,9 +74,8 @@ void UEliminationComponent::ProcessElimination(bool bHeadShot, AShooterPlayerSta
 	if (IsValid(GameState))
 	{
 		HandleFirstBlood(GameState, SpecialElimType, AttackerPS);
+		UpdateLeaderStatus(GameState, SpecialElimType, AttackerPS, VictimPS);
 	}
-	// 处理第一滴血
-	// 更新主宰状态
 	
 	// if (Special Elim)
 		// 通知客户
@@ -147,5 +146,34 @@ void UEliminationComponent::HandleFirstBlood(AShooterGameStateBase* GameState, E
 	{
 		OutElimType |= ESpecialElimType::FirstBlood;
 		AttackerPS->GotFirstBlood();
+	}
+}
+
+void UEliminationComponent::UpdateLeaderStatus(AShooterGameStateBase* GameState, ESpecialElimType& OutElimType,
+	AShooterPlayerState* AttackerPS, AShooterPlayerState* VictimPS)
+{
+	AShooterPlayerState* LastLeader = GameState->GetSoleLeader();
+	const bool bAttackerWasTiedForTheLead = GameState->IsTiedForTheLead(AttackerPS);
+	GameState->UpdateLeader();
+	// 攻击者之前未并列领先，现在并列领先
+	if (!bAttackerWasTiedForTheLead && GameState->IsTiedForTheLead(AttackerPS))
+	{
+		OutElimType |= ESpecialElimType::TiedTheLead;
+	}
+	// 之前的领先者已失去领先
+	if (IsValid(LastLeader) && LastLeader != GameState->GetSoleLeader())
+	{
+		LastLeader->Client_LostTheLead();
+		
+		if (VictimPS == LastLeader)
+		{
+			OutElimType |= ESpecialElimType::Dethrone;
+			AttackerPS->AddDethroneElim();
+		}
+	}
+	
+	if (AttackerPS != LastLeader && AttackerPS == GameState->GetSoleLeader())
+	{
+		OutElimType |= ESpecialElimType::GainedTheLead;
 	}
 }

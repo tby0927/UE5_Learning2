@@ -5,7 +5,7 @@
 
 AShooterPlayerState::AShooterPlayerState()
 {
-	NetUpdateFrequency = 100.f;
+	SetNetUpdateFrequency(100.f);
 	
 	ScoredElims = 0;
 	Defeats = 0;
@@ -46,11 +46,6 @@ void AShooterPlayerState::SetOnStreak(bool bIsOnStreak)
 	bOnStreak = bIsOnStreak;
 }
 
-bool AShooterPlayerState::IsOnStreak() const
-{
-	return bOnStreak;
-}
-
 void AShooterPlayerState::AddHeadShotElim()
 {
 	++HeadShotElims;
@@ -89,11 +84,6 @@ void AShooterPlayerState::SetLastAttacker(APlayerState* Attacker)
 	LastAttacker = Attacker;
 }
 
-APlayerState* AShooterPlayerState::GetLastAttacker() const
-{
-	return LastAttacker.IsValid() ? LastAttacker.Get() : nullptr;
-}
-
 void AShooterPlayerState::AddRevengeElim()
 {
 	++RevengeElims;
@@ -117,4 +107,24 @@ void AShooterPlayerState::GotFirstBlood()
 void AShooterPlayerState::IsNowWinner()
 {
 	bWinner = true;
+}
+
+bool AShooterPlayerState::IsOnStreak() const
+{
+	return bOnStreak;
+}
+
+APlayerState* AShooterPlayerState::GetLastAttacker() const
+{
+	return LastAttacker.IsValid() ? LastAttacker.Get() : nullptr;
+}
+
+int32 AShooterPlayerState::GetScoredElims() const
+{
+	return ScoredElims;
+}
+
+void AShooterPlayerState::Client_LostTheLead_Implementation()
+{
+	// TODO: 告诉客户端其已失去领先
 }

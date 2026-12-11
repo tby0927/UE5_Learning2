@@ -21,17 +21,22 @@ public:
 	void AddHit();
 	void AddMiss();
 	void SetOnStreak(bool bIsOnStreak);
-	bool IsOnStreak() const;
 	void AddHeadShotElim();
 	void AddSequentialElim(int32 SequenceCount);
 	void UpdateHighestStreak(int32 StreakCount);
 	void SetLastAttacker(APlayerState* Attacker);
-	APlayerState* GetLastAttacker() const;
 	void AddRevengeElim();
 	void AddDethroneElim();
 	void AddShowStopperElim();
 	void GotFirstBlood();
 	void IsNowWinner();
+	
+	bool IsOnStreak() const;
+	APlayerState* GetLastAttacker() const;
+	int32 GetScoredElims() const;
+	
+	UFUNCTION(Client, Reliable)
+	void Client_LostTheLead();
 	
 private:
 	int32 ScoredElims;
